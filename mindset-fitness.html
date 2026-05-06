@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mindset Fitness</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --white: #FAFAF8;
+    --black: #0A0A0A;
+    --brown: #8B6343;
+    --brown-light: #C4956A;
+    --brown-dark: #5C3D20;
+    --cream: #F5EFE6;
+    --gray: #888;
+    --gray-light: #E8E3DC;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--white);
+    color: var(--black);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--brown);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+  }
+  .cursor-follower {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid var(--brown-light);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.18s ease;
+    opacity: 0.6;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 60px;
+    transition: all 0.4s ease;
+  }
+  nav.scrolled {
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(12px);
+    padding: 16px 60px;
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: rgba(255,255,255,0.75);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--brown-light); }
+  .nav-cta {
+    background: var(--brown);
+    color: var(--white) !important;
+    padding: 10px 24px !important;
+    border-radius: 2px;
+    transition: background 0.3s !important;
+  }
+  .nav-cta:hover { background: var(--brown-dark) !important; color: var(--white) !important; }
+
+  /* HAMBURGER */
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; }
+  .hamburger span { width: 26px; height: 1.5px; background: var(--white); transition: all 0.3s; }
+
+  /* HERO */
+  #hero {
+    position: relative;
+    height: 100vh;
+    min-height: 700px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--black);
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(135deg, rgba(10,10,10,0.85) 0%, rgba(92,61,32,0.5) 50%, rgba(10,10,10,0.9) 100%),
+      url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1800&q=80') center/cover no-repeat;
+    transform: scale(1.05);
+    animation: heroZoom 12s ease forwards;
+  }
+  @keyframes heroZoom { to { transform: scale(1); } }
+
+  .hero-noise {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 0 60px;
+    max-width: 860px;
+  }
+  .hero-label {
+    font-size: 10px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--brown-light);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(56px, 8vw, 110px);
+    font-weight: 300;
+    color: var(--white);
+    line-height: 0.95;
+    letter-spacing: -1px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.5s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--brown-light);
+  }
+  .hero-tagline {
+    margin-top: 32px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    opacity: 0;
+    animation: fadeUp 0.9s 0.7s forwards;
+  }
+  .hero-actions {
+    margin-top: 52px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.9s forwards;
+  }
+  .btn-primary {
+    background: var(--brown);
+    color: var(--white);
+    padding: 16px 42px;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 2px;
+    transition: all 0.3s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--brown-light); transform: translateY(-2px); }
+  .btn-ghost {
+    color: rgba(255,255,255,0.7);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    transition: all 0.3s;
+    display: inline-block;
+  }
+  .btn-ghost:hover { color: var(--white); border-color: var(--white); }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px;
+    left: 60px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: rgba(255,255,255,0.45);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1s 1.2s forwards;
+  }
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: var(--brown);
+    position: relative;
+    overflow: hidden;
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    left: -100%;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--white);
+    animation: scrollSlide 2s 1.5s infinite;
+  }
+  @keyframes scrollSlide { to { left: 100%; } }
+
+  .hero-stat-strip {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    opacity: 0;
+    animation: fadeUp 0.9s 1.1s forwards;
+  }
+  .hero-stat {
+    background: rgba(10,10,10,0.7);
+    backdrop-filter: blur(8px);
+    border-left: 1px solid rgba(255,255,255,0.07);
+    padding: 28px 40px;
+    text-align: center;
+  }
+  .hero-stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--brown-light);
+  }
+  .hero-stat-lbl {
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    margin-top: 4px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTIONS COMMON */
+  section { padding: 120px 60px; }
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--brown);
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(38px, 5vw, 64px);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--black);
+  }
+  .section-title em { font-style: italic; color: var(--brown); }
+
+  /* Reveal animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* ABOUT */
+  #about { background: var(--black); color: var(--white); }
+  #about .section-title { color: var(--white); }
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    margin-top: 70px;
+    align-items: center;
+  }
+  .about-text p {
+    color: rgba(255,255,255,0.6);
+    font-size: 15px;
+    line-height: 1.9;
+    margin-bottom: 20px;
+  }
+  .about-text p strong { color: var(--brown-light); font-weight: 500; }
+  .about-divider {
+    width: 48px;
+    height: 2px;
+    background: var(--brown);
+    margin: 32px 0;
+  }
+  .about-signature {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 28px;
+    color: var(--brown-light);
+    opacity: 0.8;
+  }
+  .about-image-wrap {
+    position: relative;
+  }
+  .about-image-wrap img {
+    width: 100%;
+    height: 560px;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(20%);
+    transition: filter 0.4s;
+  }
+  .about-image-wrap:hover img { filter: grayscale(0%); }
+  .about-image-badge {
+    position: absolute;
+    bottom: -24px;
+    left: -24px;
+    background: var(--brown);
+    color: var(--white);
+    padding: 28px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-style: italic;
+    line-height: 1.5;
+    max-width: 200px;
+  }
+  .about-image-badge span {
+    font-family: 'Montserrat', sans-serif;
+    font-style: normal;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 8px;
+    opacity: 0.75;
+  }
+
+  /* SERVICES */
+  #services { background: var(--cream); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 70px;
+  }
+  .service-card {
+    background: var(--white);
+    padding: 52px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    border-bottom: 3px solid transparent;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--black);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.45s ease;
+    z-index: 0;
+  }
+  .service-card:hover::before { transform: scaleY(1); }
+  .service-card:hover { border-color: var(--brown); }
+  .service-card:hover .svc-icon,
+  .service-card:hover .svc-title,
+  .service-card:hover .svc-desc { color: var(--white); }
+  .service-card:hover .svc-icon { color: var(--brown-light); }
+  .service-card > * { position: relative; z-index: 1; }
+
+  .svc-icon {
+    font-size: 36px;
+    color: var(--brown);
+    margin-bottom: 28px;
+    display: block;
+    transition: color 0.4s;
+  }
+  .svc-num {
+    position: absolute;
+    top: 32px;
+    right: 32px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 56px;
+    font-weight: 300;
+    color: rgba(0,0,0,0.05);
+    line-height: 1;
+    transition: color 0.4s;
+    z-index: 1;
+  }
+  .service-card:hover .svc-num { color: rgba(255,255,255,0.05); }
+  .svc-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--black);
+    margin-bottom: 16px;
+    transition: color 0.4s;
+  }
+  .svc-desc {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--gray);
+    transition: color 0.4s;
+  }
+  .svc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--brown);
+    text-decoration: none;
+    font-weight: 600;
+    transition: gap 0.3s, color 0.4s;
+    position: relative;
+    z-index: 1;
+  }
+  .service-card:hover .svc-link { color: var(--brown-light); gap: 14px; }
+
+  /* WHY CHOOSE US */
+  #why {
+    background: var(--black);
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+  #why::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(139,99,67,0.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  #why .section-title { color: var(--white); }
+  .why-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    margin-top: 70px;
+    align-items: start;
+  }
+  .why-features { display: flex; flex-direction: column; gap: 2px; }
+  .why-feature {
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding: 32px 0;
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 24px;
+    align-items: start;
+    transition: background 0.3s;
+    padding-left: 0;
+  }
+  .why-feature:last-child { border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .why-feature-icon {
+    width: 48px; height: 48px;
+    background: rgba(139,99,67,0.15);
+    border: 1px solid rgba(139,99,67,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: var(--brown-light);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .why-feature:hover .why-feature-icon {
+    background: var(--brown);
+    border-color: var(--brown);
+  }
+  .why-feature-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .why-feature-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    line-height: 1.7;
+  }
+  .why-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .stat-block {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 48px 36px;
+    text-align: center;
+    transition: all 0.3s;
+  }
+  .stat-block:hover {
+    background: rgba(139,99,67,0.1);
+    border-color: rgba(139,99,67,0.3);
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 64px;
+    font-weight: 300;
+    color: var(--brown-light);
+    line-height: 1;
+    display: block;
+  }
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-top: 12px;
+    display: block;
+  }
+
+  /* TESTIMONIALS */
+  #testimonials { background: var(--cream); overflow: hidden; }
+  .testimonials-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 60px;
+  }
+  .slider-controls {
+    display: flex;
+    gap: 12px;
+  }
+  .slider-btn {
+    width: 48px; height: 48px;
+    border: 1px solid var(--black);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: none;
+    font-size: 18px;
+    transition: all 0.3s;
+    color: var(--black);
+  }
+  .slider-btn:hover {
+    background: var(--brown);
+    border-color: var(--brown);
+    color: var(--white);
+  }
+  .testimonials-track-wrap { overflow: hidden; }
+  .testimonials-track {
+    display: flex;
+    transition: transform 0.6s cubic-bezier(0.77,0,0.175,1);
+    gap: 24px;
+  }
+  .testimonial-card {
+    min-width: calc(50% - 12px);
+    background: var(--white);
+    padding: 52px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .testi-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 90px;
+    color: var(--brown-light);
+    line-height: 0.6;
+    opacity: 0.4;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .testi-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    line-height: 1.65;
+    color: var(--black);
+    margin-bottom: 36px;
+  }
+  .testi-footer {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .testi-avatar {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    filter: grayscale(30%);
+  }
+  .testi-name {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--black);
+  }
+  .testi-role {
+    font-size: 11px;
+    color: var(--gray);
+    margin-top: 3px;
+    letter-spacing: 1px;
+  }
+  .testi-stars {
+    margin-left: auto;
+    color: var(--brown);
+    letter-spacing: 2px;
+    font-size: 14px;
+  }
+  .slider-dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 40px;
+  }
+  .slider-dot {
+    width: 24px; height: 2px;
+    background: rgba(0,0,0,0.15);
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .slider-dot.active {
+    width: 48px;
+    background: var(--brown);
+  }
+
+  /* GALLERY */
+  #gallery { background: var(--white); }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: auto;
+    gap: 8px;
+    margin-top: 60px;
+  }
+  .gallery-item {
+    overflow: hidden;
+    position: relative;
+  }
+  .gallery-item:nth-child(1) { grid-column: span 3; grid-row: span 2; height: 500px; }
+  .gallery-item:nth-child(2) { grid-column: span 2; height: 245px; }
+  .gallery-item:nth-child(3) { grid-column: span 1; height: 245px; }
+  .gallery-item:nth-child(4) { grid-column: span 1; height: 245px; }
+  .gallery-item:nth-child(5) { grid-column: span 2; height: 245px; }
+  .gallery-item:nth-child(6) { grid-column: span 3; height: 245px; }
+
+  .gallery-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94), filter 0.6s;
+    filter: grayscale(15%);
+  }
+  .gallery-item:hover img {
+    transform: scale(1.08);
+    filter: grayscale(0%);
+  }
+  .gallery-item-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,10,10,0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.4s;
+  }
+  .gallery-item:hover .gallery-item-overlay { background: rgba(10,10,10,0.3); }
+  .gallery-overlay-icon {
+    color: var(--white);
+    font-size: 28px;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: all 0.4s;
+  }
+  .gallery-item:hover .gallery-overlay-icon { opacity: 1; transform: scale(1); }
+
+  /* CTA SECTION */
+  #cta {
+    background: var(--black);
+    color: var(--white);
+    text-align: center;
+    padding: 140px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  #cta::before {
+    content: 'MINDSET';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22vw;
+    font-weight: 300;
+    color: rgba(255,255,255,0.02);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  #cta .section-title { color: var(--white); position: relative; z-index: 1; }
+  #cta p {
+    color: rgba(255,255,255,0.5);
+    font-size: 14px;
+    letter-spacing: 1px;
+    margin-top: 20px;
+    margin-bottom: 48px;
+    position: relative;
+    z-index: 1;
+  }
+  #cta .btn-primary { position: relative; z-index: 1; font-size: 12px; padding: 18px 56px; }
+
+  /* FOOTER */
+  footer {
+    background: var(--black);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 48px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+  footer p {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 1px;
+  }
+  .footer-social {
+    display: flex;
+    gap: 20px;
+  }
+  .footer-social a {
+    color: rgba(255,255,255,0.4);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-social a:hover { color: var(--brown-light); }
+
+  /* Mobile Nav */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--black);
+    z-index: 999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    color: var(--white);
+    text-decoration: none;
+    font-style: italic;
+    transition: color 0.3s;
+  }
+  .mobile-menu a:hover { color: var(--brown-light); }
+  .mobile-close {
+    position: absolute;
+    top: 28px; right: 36px;
+    background: none;
+    border: none;
+    color: var(--white);
+    font-size: 28px;
+    cursor: none;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .about-grid { grid-template-columns: 1fr; gap: 50px; }
+    .about-image-wrap { order: -1; }
+    .why-layout { grid-template-columns: 1fr; gap: 60px; }
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .testimonial-card { min-width: calc(80% - 12px); }
+    .gallery-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .gallery-item:nth-child(n) {
+      grid-column: span 1;
+      grid-row: span 1;
+      height: 260px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    section { padding: 80px 24px; }
+    nav { padding: 20px 24px; }
+    nav.scrolled { padding: 14px 24px; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .hero-content { padding: 0 24px; }
+    .hero-scroll { left: 24px; }
+    .hero-stat-strip { display: none; }
+    .services-grid { grid-template-columns: 1fr; }
+    .why-stats { grid-template-columns: 1fr 1fr; }
+    .testimonial-card { min-width: calc(100% - 0px); }
+    .gallery-grid { grid-template-columns: 1fr 1fr; }
+    .gallery-item:nth-child(n) { height: 200px; grid-column: span 1; }
+    footer { flex-direction: column; text-align: center; }
+    .testimonials-header { flex-direction: column; align-items: flex-start; gap: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="cursorFollower"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">Mindset Fitness</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#why">Results</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#cta" class="nav-cta">Get Started</a></li>
+  </ul>
+  <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#about" onclick="closeMobile()">About</a>
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#why" onclick="closeMobile()">Results</a>
+  <a href="#testimonials" onclick="closeMobile()">Reviews</a>
+  <a href="#gallery" onclick="closeMobile()">Gallery</a>
+  <a href="#cta" onclick="closeMobile()">Get Started</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-noise"></div>
+  <div class="hero-content">
+    <p class="hero-label">Transform · Elevate · Dominate</p>
+    <h1 class="hero-title">
+      Train Your<br><em>Mindset,</em><br>Build Your Legacy
+    </h1>
+    <p class="hero-tagline">Elite fitness coaching for those who demand extraordinary results</p>
+    <div class="hero-actions">
+      <a href="#cta" class="btn-primary">Start Your Journey</a>
+      <a href="#about" class="btn-ghost">Discover More</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+  <div class="hero-stat-strip">
+    <div class="hero-stat">
+      <div class="hero-stat-num">500+</div>
+      <div class="hero-stat-lbl">Clients</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">98%</div>
+      <div class="hero-stat-lbl">Success Rate</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">5★</div>
+      <div class="hero-stat-lbl">Rated</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="reveal">
+    <p class="section-label">Our Story</p>
+    <h2 class="section-title">Fitness is not just <em>physical —</em><br>it starts in the mind</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal reveal-delay-1">
+      <p>At <strong>Mindset Fitness</strong>, we believe that true transformation begins long before you step into the gym. It starts with the decision to commit — to yourself, to your potential, to the life you deserve.</p>
+      <p>Our philosophy blends elite performance science with mindset coaching, creating programs that reshape not just your physique, but your entire relationship with health and self-discipline.</p>
+      <div class="about-divider"></div>
+      <p>Built for <strong>fitness influencers, athletes, and high-performers</strong> who refuse to settle for average — we deliver custom protocols, accountability systems, and the coaching you won't find anywhere else.</p>
+      <div class="about-signature">— Mindset Fitness</div>
+    </div>
+    <div class="about-image-wrap reveal reveal-delay-2">
+      <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80" alt="Mindset Fitness Training" />
+      <div class="about-image-badge">
+        <span>Our Philosophy</span>
+        "Discipline is the bridge between goals and accomplishment."
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="reveal">
+    <p class="section-label">What We Offer</p>
+    <h2 class="section-title">Programs designed for <em>peak</em> performance</h2>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal reveal-delay-1">
+      <span class="svc-num">01</span>
+      <span class="svc-icon">⚡</span>
+      <h3 class="svc-title">1-on-1 Elite Coaching</h3>
+      <p class="svc-desc">Fully personalized training programs crafted around your unique goals, schedule, and body. Direct access to your coach, every step of the way.</p>
+      <a href="#cta" class="svc-link">Explore →</a>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <span class="svc-num">02</span>
+      <span class="svc-icon">🧠</span>
+      <h3 class="svc-title">Mindset Mastery</h3>
+      <p class="svc-desc">Break through mental barriers that hold you back. Weekly mindset sessions integrating visualization, habit architecture, and resilience training.</p>
+      <a href="#cta" class="svc-link">Explore →</a>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <span class="svc-num">03</span>
+      <span class="svc-icon">🥗</span>
+      <h3 class="svc-title">Nutrition Architecture</h3>
+      <p class="svc-desc">Science-backed meal planning and macro optimization. No rigid diets — a sustainable nutrition framework built for performance and longevity.</p>
+      <a href="#cta" class="svc-link">Explore →</a>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <span class="svc-num">04</span>
+      <span class="svc-icon">📱</span>
+      <h3 class="svc-title">Influencer Brand Building</h3>
+      <p class="svc-desc">Beyond fitness — strategic coaching to grow your fitness brand, build an engaged audience, and monetize your journey authentically.</p>
+      <a href="#cta" class="svc-link">Explore →</a>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <span class="svc-num">05</span>
+      <span class="svc-icon">🏋️</span>
+      <h3 class="svc-title">Strength & Physique</h3>
+      <p class="svc-desc">Periodized strength programs for muscle hypertrophy, body recomposition, and aesthetic development — built for the camera and the platform.</p>
+      <a href="#cta" class="svc-link">Explore →</a>
+    </div>
+    <div class="service-card reveal reveal-delay-4">
+      <span class="svc-num">06</span>
+      <span class="svc-icon">🔥</span>
+      <h3 class="svc-title">90-Day Transformation</h3>
+      <p class="svc-desc">Our flagship intensive program. Complete system overhaul — training, nutrition, mindset, and accountability — in 90 days of guided excellence.</p>
+      <a href="#cta" class="svc-link">Explore →</a>
+    </div>
+  </div>
+</section>
+
+<!-- WHY CHOOSE US -->
+<section id="why">
+  <div class="reveal">
+    <p class="section-label">Why Us</p>
+    <h2 class="section-title">The difference that <em>matters</em></h2>
+  </div>
+  <div class="why-layout">
+    <div class="why-features reveal reveal-delay-1">
+      <div class="why-feature">
+        <div class="why-feature-icon">🎯</div>
+        <div>
+          <div class="why-feature-title">Precision Programming</div>
+          <div class="why-feature-desc">Every workout, every meal, every mindset session — tailored exactly to your biology, goals, and lifestyle.</div>
+        </div>
+      </div>
+      <div class="why-feature">
+        <div class="why-feature-icon">📊</div>
+        <div>
+          <div class="why-feature-title">Data-Driven Results</div>
+          <div class="why-feature-desc">Weekly metrics, progress tracking, and adaptive adjustments ensure you're always moving forward.</div>
+        </div>
+      </div>
+      <div class="why-feature">
+        <div class="why-feature-icon">🤝</div>
+        <div>
+          <div class="why-feature-title">Relentless Accountability</div>
+          <div class="why-feature-desc">Daily check-ins, real-time feedback, and a community that holds you to the highest standard.</div>
+        </div>
+      </div>
+      <div class="why-feature">
+        <div class="why-feature-icon">🌟</div>
+        <div>
+          <div class="why-feature-title">Influencer-Focused</div>
+          <div class="why-feature-desc">We understand your world — content schedules, aesthetics, and the need for results that photograph well.</div>
+        </div>
+      </div>
+    </div>
+    <div class="why-stats reveal reveal-delay-2">
+      <div class="stat-block">
+        <span class="stat-num">500+</span>
+        <span class="stat-label">Lives Transformed</span>
+      </div>
+      <div class="stat-block">
+        <span class="stat-num">98%</span>
+        <span class="stat-label">Client Retention</span>
+      </div>
+      <div class="stat-block">
+        <span class="stat-num">5yrs</span>
+        <span class="stat-label">Of Excellence</span>
+      </div>
+      <div class="stat-block">
+        <span class="stat-num">24/7</span>
+        <span class="stat-label">Coach Access</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="testimonials-header">
+    <div class="reveal">
+      <p class="section-label">Client Stories</p>
+      <h2 class="section-title">Real people, <em>real results</em></h2>
+    </div>
+    <div class="slider-controls reveal">
+      <button class="slider-btn" id="prevBtn">←</button>
+      <button class="slider-btn" id="nextBtn">→</button>
+    </div>
+  </div>
+  <div class="testimonials-track-wrap">
+    <div class="testimonials-track" id="testimonialTrack">
+      <div class="testimonial-card">
+        <span class="testi-quote">"</span>
+        <p class="testi-text">Mindset Fitness didn't just change my body — it changed my entire identity. I've grown my Instagram following by 40k in 4 months because I now show up as a completely different, more confident version of myself.</p>
+        <div class="testi-footer">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80" alt="Client" />
+          <div>
+            <div class="testi-name">Priya Sharma</div>
+            <div class="testi-role">Fitness Influencer, 180K Followers</div>
+          </div>
+          <div class="testi-stars">★★★★★</div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <span class="testi-quote">"</span>
+        <p class="testi-text">The 90-day transformation is no joke. I dropped 18lbs, built visible muscle, and finally cracked the mental side of training. The mindset coaching alone is worth every penny.</p>
+        <div class="testi-footer">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80" alt="Client" />
+          <div>
+            <div class="testi-name">Marcus Reed</div>
+            <div class="testi-role">Lifestyle Creator & Athlete</div>
+          </div>
+          <div class="testi-stars">★★★★★</div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <span class="testi-quote">"</span>
+        <p class="testi-text">As someone who films content daily, the programs here actually fit around my schedule instead of against it. I've never felt stronger, leaner, or more in control of my physique.</p>
+        <div class="testi-footer">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&q=80" alt="Client" />
+          <div>
+            <div class="testi-name">Alicia Torres</div>
+            <div class="testi-role">YouTube Fitness Creator</div>
+          </div>
+          <div class="testi-stars">★★★★★</div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <span class="testi-quote">"</span>
+        <p class="testi-text">I've worked with 3 coaches before. None came close to the level of personalisation and accountability here. My brand has grown because my results are undeniable.</p>
+        <div class="testi-footer">
+          <img class="testi-avatar" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&q=80" alt="Client" />
+          <div>
+            <div class="testi-name">Jordan Kim</div>
+            <div class="testi-role">Bodybuilding Coach & Creator</div>
+          </div>
+          <div class="testi-stars">★★★★★</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slider-dots" id="sliderDots"></div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="reveal">
+    <p class="section-label">In Action</p>
+    <h2 class="section-title">The <em>work</em> speaks for itself</h2>
+  </div>
+  <div class="gallery-grid reveal">
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80" alt="Training" />
+      <div class="gallery-item-overlay"><span class="gallery-overlay-icon">+</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=600&q=80" alt="Training" />
+      <div class="gallery-item-overlay"><span class="gallery-overlay-icon">+</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=400&q=80" alt="Training" />
+      <div class="gallery-item-overlay"><span class="gallery-overlay-icon">+</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1549060279-7e168fcee0c2?w=400&q=80" alt="Training" />
+      <div class="gallery-item-overlay"><span class="gallery-overlay-icon">+</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=600&q=80" alt="Training" />
+      <div class="gallery-item-overlay"><span class="gallery-overlay-icon">+</span></div>
+    </div>
+    <div class="gallery-item">
+      <img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=800&q=80" alt="Nutrition" />
+      <div class="gallery-item-overlay"><span class="gallery-overlay-icon">+</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="reveal">
+    <p class="section-label">Ready to Begin?</p>
+    <h2 class="section-title">Your transformation<br>starts <em>today</em></h2>
+    <p>Limited spots available. Apply now and take the first step toward your most powerful self.</p>
+    <a href="#" class="btn-primary">Apply for Coaching</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Mindset Fitness</div>
+  <p>© 2025 Mindset Fitness. All rights reserved.</p>
+  <div class="footer-social">
+    <a href="#">Instagram</a>
+    <a href="#">TikTok</a>
+    <a href="#">YouTube</a>
+  </div>
+</footer>
+
+<script>
+  // Custom Cursor
+  const cursor = document.getElementById('cursor');
+  const follower = document.getElementById('cursorFollower');
+  let mx = 0, my = 0, fx = 0, fy = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+  function animFollower() {
+    fx += (mx - fx) * 0.12; fy += (my - fy) * 0.12;
+    follower.style.left = fx + 'px'; follower.style.top = fy + 'px';
+    requestAnimationFrame(animFollower);
+  }
+  animFollower();
+
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Mobile menu
+  document.getElementById('hamburgerBtn').addEventListener('click', () => document.getElementById('mobileMenu').classList.add('open'));
+  document.getElementById('mobileClose').addEventListener('click', () => document.getElementById('mobileMenu').classList.remove('open'));
+  function closeMobile() { document.getElementById('mobileMenu').classList.remove('open'); }
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => revealObs.observe(el));
+
+  // Testimonial slider
+  const track = document.getElementById('testimonialTrack');
+  const cards = track.querySelectorAll('.testimonial-card');
+  const dotsContainer = document.getElementById('sliderDots');
+  let currentSlide = 0;
+  const visibleCount = window.innerWidth < 768 ? 1 : 2;
+  const totalSlides = Math.ceil(cards.length / visibleCount);
+
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => goToSlide(i));
+    dotsContainer.appendChild(dot);
+  }
+
+  function goToSlide(idx) {
+    currentSlide = (idx + totalSlides) % totalSlides;
+    const cardWidth = cards[0].offsetWidth + 24;
+    track.style.transform = `translateX(-${currentSlide * cardWidth * visibleCount}px)`;
+    document.querySelectorAll('.slider-dot').forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => goToSlide(currentSlide - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+  // Auto-slide
+  setInterval(() => goToSlide(currentSlide + 1), 5000);
+
+  // Counter animation
+  function animateCounter(el, target) {
+    let start = 0;
+    const duration = 2000;
+    const step = (timestamp) => {
+      if (!start) start = timestamp;
+      const progress = Math.min((timestamp - start) / duration, 1);
+      const val = Math.floor(progress * target);
+      const suffix = el.getAttribute('data-suffix') || '';
+      el.textContent = val + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const el = e.target;
+        const target = parseInt(el.getAttribute('data-count'));
+        if (!isNaN(target)) animateCounter(el, target);
+        counterObs.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+</script>
+</body>
+</html>
